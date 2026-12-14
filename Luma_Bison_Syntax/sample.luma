@@ -1,0 +1,8 @@
+make num age = 20;
+make text name = "Amina";
+
+whenever (age >= 18 && true) {
+    output "Welcome, " + name;
+} otherwise {
+    output "You are under 18.";
+}
