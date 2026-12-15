@@ -1,0 +1,10 @@
+# Luma machine-independent three-address code sample
+var num first$v1
+first$v1 = 20
+var num second$v2
+second$v2 = 22
+var num total$v3
+t1 = 42
+total$v3 = 42
+print 42
+L1:

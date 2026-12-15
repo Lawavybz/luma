@@ -10,6 +10,14 @@ void yyerror(const char *message);
 extern int yylineno;
 
 static ASTNode *root_ast = NULL;
+static int syntax_error_count = 0;
+
+static void report_missing_semicolon(const char *context)
+{
+    fprintf(stderr,
+            "Hint near line %d: expected ';' after %s. Check for a missing semicolon or a misplaced token.\n",
+            yylineno, context);
+}
 
 static ASTNode *ast_new(const char *type, const char *value)
 {
@@ -76,24 +84,33 @@ static void ast_free(ASTNode *node)
 }
 %}
 
+%define parse.error verbose
+%define parse.lac full
+
 %union {
     char *text;
     struct ASTNode *node;
 }
 
 /* Keywords & Types */
-%token KW_MAKE TYPE_NUM TYPE_DECIMAL TYPE_TEXT
-%token KW_INPUT KW_OUTPUT KW_MISSION
-%token KW_WHENEVER KW_OTHERWISE KW_REPEAT KW_SEND
-%token TRUE FALSE INVALID
+%token KW_MAKE "make"
+%token TYPE_NUM "num" TYPE_DECIMAL "decimal" TYPE_TEXT "text"
+%token KW_INPUT "input" KW_OUTPUT "output" KW_MISSION "mission"
+%token KW_WHENEVER "whenever" KW_OTHERWISE "otherwise" KW_REPEAT "repeat" KW_SEND "send"
+%token TRUE "true" FALSE "false" INVALID "invalid token"
 
 /* Operators & Punctuation */
-%token EQUAL NOT_EQUAL LESS_EQUAL GREATER_EQUAL AND OR
-%token PLUS MINUS STAR SLASH PERCENT ASSIGN LESS GREATER NOT
-%token LEFT_PAREN RIGHT_PAREN LEFT_BRACE RIGHT_BRACE COMMA SEMICOLON
+%token EQUAL "==" NOT_EQUAL "!=" LESS_EQUAL "<=" GREATER_EQUAL ">=" AND "&&" OR "||"
+%token PLUS "+" MINUS "-" STAR "*" SLASH "/" PERCENT "%" ASSIGN "="
+%token LESS "<" GREATER ">" NOT "!"
+%token LEFT_PAREN "(" RIGHT_PAREN ")" LEFT_BRACE "{" RIGHT_BRACE "}"
+%token COMMA "," SEMICOLON ";"
 
 /* Literals & Identifiers */
-%token <text> IDENTIFIER NUM_LITERAL DECIMAL_LITERAL TEXT_LITERAL
+%token <text> IDENTIFIER "identifier"
+%token <text> NUM_LITERAL "whole-number literal"
+%token <text> DECIMAL_LITERAL "decimal literal"
+%token <text> TEXT_LITERAL "text literal"
 
 /* Non-terminals */
 %type <node> program declaration_list declaration
@@ -224,6 +241,23 @@ var_decl
           ast_add($$, $2);
           ast_add($$, ast_take_token("Identifier", $3));
       }
+    | KW_MAKE type_spec IDENTIFIER ASSIGN expression error
+      {
+          report_missing_semicolon("variable declaration");
+          $$ = ast_new("VarDecl", NULL);
+          ast_add($$, $2);
+          ast_add($$, ast_take_token("Identifier", $3));
+          ast_add($$, $5);
+          yyerrok;
+      }
+    | KW_MAKE type_spec IDENTIFIER error
+      {
+          report_missing_semicolon("variable declaration");
+          $$ = ast_new("VarDecl", NULL);
+          ast_add($$, $2);
+          ast_add($$, ast_take_token("Identifier", $3));
+          yyerrok;
+      }
     ;
 
 /* Assignment: x = x + 1; */
@@ -233,6 +267,14 @@ assign_stmt
           $$ = ast_new("Assign", NULL);
           ast_add($$, ast_take_token("Identifier", $1));
           ast_add($$, $3);
+      }
+    | IDENTIFIER ASSIGN expression error
+      {
+          report_missing_semicolon("assignment");
+          $$ = ast_new("Assign", NULL);
+          ast_add($$, ast_take_token("Identifier", $1));
+          ast_add($$, $3);
+          yyerrok;
       }
     ;
 
@@ -270,6 +312,13 @@ input_stmt
           $$ = ast_new("Input", NULL);
           ast_add($$, ast_take_token("Identifier", $3));
       }
+    | KW_INPUT LEFT_PAREN IDENTIFIER RIGHT_PAREN error
+      {
+          report_missing_semicolon("input statement");
+          $$ = ast_new("Input", NULL);
+          ast_add($$, ast_take_token("Identifier", $3));
+          yyerrok;
+      }
     ;
 
 output_stmt
@@ -277,6 +326,13 @@ output_stmt
       {
           $$ = ast_new("Output", NULL);
           if ($3 != NULL) ast_add($$, $3);
+      }
+    | KW_OUTPUT LEFT_PAREN expression_opt RIGHT_PAREN error
+      {
+          report_missing_semicolon("output statement");
+          $$ = ast_new("Output", NULL);
+          if ($3 != NULL) ast_add($$, $3);
+          yyerrok;
       }
     ;
 
@@ -291,9 +347,22 @@ send_stmt
           $$ = ast_new("Send", NULL);
           ast_add($$, $2);
       }
+    | KW_SEND expression error
+      {
+          report_missing_semicolon("send statement");
+          $$ = ast_new("Send", NULL);
+          ast_add($$, $2);
+          yyerrok;
+      }
     | KW_SEND SEMICOLON
       {
           $$ = ast_new("Send", NULL);
+      }
+    | KW_SEND error
+      {
+          report_missing_semicolon("send statement");
+          $$ = ast_new("Send", NULL);
+          yyerrok;
       }
     ;
 
@@ -302,6 +371,13 @@ expr_stmt
       {
           $$ = ast_new("ExprStmt", NULL);
           ast_add($$, $1);
+      }
+    | expression error
+      {
+          report_missing_semicolon("expression statement");
+          $$ = ast_new("ExprStmt", NULL);
+          ast_add($$, $1);
+          yyerrok;
       }
     ;
 
@@ -478,6 +554,7 @@ primary
 
 void yyerror(const char *message)
 {
+    ++syntax_error_count;
     fprintf(stderr, "Syntax error at line %d: %s\n", yylineno, message);
 }
 
@@ -485,10 +562,14 @@ int main(void)
 {
     int status = yyparse();
     if (status == 0 && root_ast != NULL) {
-        puts("Syntax tree:");
-        ast_print(root_ast, 0);
-        puts("");
-        status = semantic_analyze(root_ast);
+        if (syntax_error_count == 0) {
+            puts("Syntax tree:");
+            ast_print(root_ast, 0);
+            puts("");
+            status = semantic_analyze(root_ast);
+        } else {
+            status = 1;
+        }
         ast_free(root_ast);
     }
     return status;

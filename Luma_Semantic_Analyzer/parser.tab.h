@@ -54,45 +54,45 @@ extern int yydebug;
     YYEOF = 0,                     /* "end of file"  */
     YYerror = 256,                 /* error  */
     YYUNDEF = 257,                 /* "invalid token"  */
-    KW_MAKE = 258,                 /* KW_MAKE  */
-    TYPE_NUM = 259,                /* TYPE_NUM  */
-    TYPE_DECIMAL = 260,            /* TYPE_DECIMAL  */
-    TYPE_TEXT = 261,               /* TYPE_TEXT  */
-    KW_INPUT = 262,                /* KW_INPUT  */
-    KW_OUTPUT = 263,               /* KW_OUTPUT  */
-    KW_MISSION = 264,              /* KW_MISSION  */
-    KW_WHENEVER = 265,             /* KW_WHENEVER  */
-    KW_OTHERWISE = 266,            /* KW_OTHERWISE  */
-    KW_REPEAT = 267,               /* KW_REPEAT  */
-    KW_SEND = 268,                 /* KW_SEND  */
-    TRUE = 269,                    /* TRUE  */
-    FALSE = 270,                   /* FALSE  */
-    INVALID = 271,                 /* INVALID  */
-    EQUAL = 272,                   /* EQUAL  */
-    NOT_EQUAL = 273,               /* NOT_EQUAL  */
-    LESS_EQUAL = 274,              /* LESS_EQUAL  */
-    GREATER_EQUAL = 275,           /* GREATER_EQUAL  */
-    AND = 276,                     /* AND  */
-    OR = 277,                      /* OR  */
-    PLUS = 278,                    /* PLUS  */
-    MINUS = 279,                   /* MINUS  */
-    STAR = 280,                    /* STAR  */
-    SLASH = 281,                   /* SLASH  */
-    PERCENT = 282,                 /* PERCENT  */
-    ASSIGN = 283,                  /* ASSIGN  */
-    LESS = 284,                    /* LESS  */
-    GREATER = 285,                 /* GREATER  */
-    NOT = 286,                     /* NOT  */
-    LEFT_PAREN = 287,              /* LEFT_PAREN  */
-    RIGHT_PAREN = 288,             /* RIGHT_PAREN  */
-    LEFT_BRACE = 289,              /* LEFT_BRACE  */
-    RIGHT_BRACE = 290,             /* RIGHT_BRACE  */
-    COMMA = 291,                   /* COMMA  */
-    SEMICOLON = 292,               /* SEMICOLON  */
-    IDENTIFIER = 293,              /* IDENTIFIER  */
-    NUM_LITERAL = 294,             /* NUM_LITERAL  */
-    DECIMAL_LITERAL = 295,         /* DECIMAL_LITERAL  */
-    TEXT_LITERAL = 296,            /* TEXT_LITERAL  */
+    KW_MAKE = 258,                 /* "make"  */
+    TYPE_NUM = 259,                /* "num"  */
+    TYPE_DECIMAL = 260,            /* "decimal"  */
+    TYPE_TEXT = 261,               /* "text"  */
+    KW_INPUT = 262,                /* "input"  */
+    KW_OUTPUT = 263,               /* "output"  */
+    KW_MISSION = 264,              /* "mission"  */
+    KW_WHENEVER = 265,             /* "whenever"  */
+    KW_OTHERWISE = 266,            /* "otherwise"  */
+    KW_REPEAT = 267,               /* "repeat"  */
+    KW_SEND = 268,                 /* "send"  */
+    TRUE = 269,                    /* "true"  */
+    FALSE = 270,                   /* "false"  */
+    INVALID = 271,                 /* "invalid token"  */
+    EQUAL = 272,                   /* "=="  */
+    NOT_EQUAL = 273,               /* "!="  */
+    LESS_EQUAL = 274,              /* "<="  */
+    GREATER_EQUAL = 275,           /* ">="  */
+    AND = 276,                     /* "&&"  */
+    OR = 277,                      /* "||"  */
+    PLUS = 278,                    /* "+"  */
+    MINUS = 279,                   /* "-"  */
+    STAR = 280,                    /* "*"  */
+    SLASH = 281,                   /* "/"  */
+    PERCENT = 282,                 /* "%"  */
+    ASSIGN = 283,                  /* "="  */
+    LESS = 284,                    /* "<"  */
+    GREATER = 285,                 /* ">"  */
+    NOT = 286,                     /* "!"  */
+    LEFT_PAREN = 287,              /* "("  */
+    RIGHT_PAREN = 288,             /* ")"  */
+    LEFT_BRACE = 289,              /* "{"  */
+    RIGHT_BRACE = 290,             /* "}"  */
+    COMMA = 291,                   /* ","  */
+    SEMICOLON = 292,               /* ";"  */
+    IDENTIFIER = 293,              /* "identifier"  */
+    NUM_LITERAL = 294,             /* "whole-number literal"  */
+    DECIMAL_LITERAL = 295,         /* "decimal literal"  */
+    TEXT_LITERAL = 296,            /* "text literal"  */
     LOWER_THAN_OTHERWISE = 297     /* LOWER_THAN_OTHERWISE  */
   };
   typedef enum yytokentype yytoken_kind_t;
@@ -102,7 +102,7 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 79 "parser.y"
+#line 90 "parser.y"
 
     char *text;
     struct ASTNode *node;

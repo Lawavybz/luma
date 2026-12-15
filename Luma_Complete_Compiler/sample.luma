@@ -1,0 +1,8 @@
+make num age;
+
+output("Enter age: ");
+input(age);
+
+output("You entered: ");
+output(age);
+output();

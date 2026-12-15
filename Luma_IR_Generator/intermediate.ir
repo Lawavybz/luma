@@ -1,0 +1,23 @@
+# Luma machine-independent three-address code
+
+function num add
+paramdecl num x$v1
+paramdecl num y$v2
+t1 = x$v1 + y$v2
+return t1
+end function add
+var num first$v3
+first$v3 = 20
+var num second$v4
+second$v4 = 22
+var num total$v5
+param first$v3
+param second$v4
+t2 = call add, 2
+total$v5 = t2
+var text name$v6
+name$v6 = "Amina"
+t3 = "Welcome, " + name$v6
+print t3
+print total$v5
+print

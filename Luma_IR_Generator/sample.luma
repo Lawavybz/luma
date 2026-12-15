@@ -1,0 +1,12 @@
+mission num add(num x, num y) {
+    send x + y;
+}
+
+make num first = 20;
+make num second = 22;
+make num total = add(first, second);
+make text name = "Amina";
+
+output("Welcome, " + name);
+output(total);
+output();
