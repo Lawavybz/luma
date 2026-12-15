@@ -1,5 +1,6 @@
 @echo off
 setlocal
+set "BISON_PKGDATADIR="
 
 set "INPUT_FILE=%~1"
 if "%INPUT_FILE%"=="" set "INPUT_FILE=sample.luma"
