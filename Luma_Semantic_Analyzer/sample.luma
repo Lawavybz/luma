@@ -1,0 +1,15 @@
+// Luma lexer example
+make text name = "Amina";
+make num age = 20;
+make decimal height = 1.72;
+
+//input age;
+
+whenever (age >= 18 && true) {
+    output ("Welcome, " + name);
+} otherwise {
+    output ("You are under 18.");
+}
+
+/* Block comments can span
+   more than one line. */
