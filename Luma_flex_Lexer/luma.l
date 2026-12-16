@@ -27,6 +27,7 @@ static void emit_token(const char *name)
 DIGIT              [0-9]
 LETTER             [A-Za-z]
 IDENTIFIER         ({LETTER}|_)({LETTER}|{DIGIT}|_)*
+INVALID_IDENTIFIER {DIGIT}+{IDENTIFIER}
 NUM_LITERAL        {DIGIT}+
 DECIMAL_LITERAL    {DIGIT}+\.{DIGIT}+
 TEXT_CONTENT      ([^\\"\n]|\\.)
@@ -51,6 +52,10 @@ LINE_COMMENT      "//"[^\n]*
 "true"       { emit_token("TRUE"); }
 "false"      { emit_token("FALSE"); }
 
+{INVALID_IDENTIFIER} {
+    fprintf(stderr, "LEXICAL ERROR at line %d: identifier cannot start with a digit: '%s'\n", yylineno, yytext);
+    ++lexical_errors;
+}
 {DECIMAL_LITERAL}  { emit_token("DECIMAL_LITERAL"); }
 {NUM_LITERAL}      { emit_token("NUM_LITERAL"); }
 {TEXT_LITERAL}     { emit_token("TEXT_LITERAL"); }
@@ -111,3 +116,5 @@ int main(void)
     yylex();
     return lexical_errors == 0 ? 0 : 1;
 }
+
+
